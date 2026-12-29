@@ -1,0 +1,22 @@
+name: Publish Android package
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - android-package.base64
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode installation package
+        run: base64 -d android-package.base64 > Digest-Mobile-0.7.apk
+      - name: Commit installation package
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add Digest-Mobile-0.7.apk
+          git commit -m 'Add Android installation package' || exit 0
+          git push
